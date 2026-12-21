@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elevation Search | Search Everything</title>
+<meta name="description" content="Elevation Search - Search web, images, videos, news, maps and more from Google, Bing, DuckDuckGo, Brave and YouTube in one place.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#0F172A;color:#fff;min-height:100vh}
+.top{background:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;color:#0F172A}.logo span{color:#F59E0B}
+.hero{padding:45px 20px 25px;text-align:center;max-width:850px;margin:auto}
+.hero h1{font-size:44px;line-height:1.05}.hero h1 span{color:#F59E0B}
+.hero p{color:#CBD5E1;margin:15px auto 25px;line-height:1.6;font-size:17px}
+.searchbox{display:flex;background:#fff;border-radius:50px;padding:6px;box-shadow:0 8px 25px rgba(0,0,0,.35)}
+.searchbox input{flex:1;border:0;outline:0;padding:14px 18px;font-size:17px;border-radius:50px;min-width:0}
+.searchbox button{background:#F59E0B;color:#0F172A;border:0;padding:14px 24px;border-radius:50px;font-weight:900;font-size:16px;cursor:pointer}
+.tabs{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:22px auto 0;max-width:850px;padding:0 15px}
+.tab{background:#1E293B;color:#fff;border:1px solid #334155;padding:10px 16px;border-radius:25px;font-weight:700;cursor:pointer}
+.tab.active{background:#F59E0B;color:#0F172A;border-color:#F59E0B}
+.wrap{max-width:850px;margin:auto;padding:20px}
+.card{background:#fff;color:#111;border-radius:16px;padding:22px;margin-bottom:16px;line-height:1.65}
+.card h2{font-size:22px;margin-bottom:10px}.card h3{margin-bottom:8px}
+.card a{color:#2563EB;font-weight:700}
+.engines{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.engine{display:block;background:#1E293B;border:1px solid #334155;color:#fff;padding:18px;border-radius:14px;font-weight:900;text-align:center}
+.engine small{display:block;color:#94A3B8;font-weight:400;margin-top:5px}
+.footer{text-align:center;color:#94A3B8;padding:25px 15px 40px;font-size:14px;line-height:1.7}
+@media(max-width:600px){.hero h1{font-size:34px}.engines{grid-template-columns:1fr}}
+</style></head><body>
+<div class="top"><div class="logo">ELEVATION <span>SEARCH</span> 🔎</div><div style="color:#0F172A;font-weight:900">Everything</div></div>
+<div class="hero">
+<h1>Search <span>Everything.</span><br>Get The Best Answer.</h1>
+<p>One search for web, images, videos, news, maps &amp; shopping. Compare Google, Bing, DuckDuckGo, Brave &amp; YouTube without switching apps.</p>
+<form class="searchbox" onsubmit="doSearch(event)">
+<input id="q" placeholder="Search anything..." autocomplete="off">
+<button type="submit">Search</button>
+</form>
+</div>
+<div class="tabs" id="tabs">
+<button class="tab active" data-type="all">All</button>
+<button class="tab" data-type="images">Images</button>
+<button class="tab" data-type="videos">Videos</button>
+<button class="tab" data-type="news">News</button>
+<button class="tab" data-type="maps">Maps</button>
+<button class="tab" data-type="shopping">Shopping</button>
+</div>
+<div class="wrap" id="results">
+<div class="card"><h2>How it works</h2><p>Type anything above and tap Search. Elevation Search first gives you a <b>Best Answer</b> summary, then buttons to see the full unfiltered results on every major engine.</p></div>
+</div>
+<div class="footer"><b style="color:#fff">ELEVATION SEARCH</b><br>Web • Images • Videos • News • Maps • Shopping<br>© 2026 Elevation Group. All rights reserved.</div>
+<script>
+let type='all';
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+t.classList.add('active');type=t.dataset.type;
+if(document.getElementById('q').value.trim())doSearch();
+});
+function links(q){
+const e=encodeURIComponent(q);
+const map={
+all:[
+['Google','Full web results','https://www.google.com/search?q='+e+'&safe=off'],
+['Bing','Full web results','https://www.bing.com/search?q='+e+'&adlt=off'],
+['DuckDuckGo','Private search','https://duckduckgo.com/?q='+e+'&kp=-2'],
+['Brave','Independent index','https://search.brave.com/search?q='+e+'&safesearch=off'],
+['YouTube','Videos','https://www.youtube.com/results?search_query='+e],
+['Wikipedia','Facts & history','https://en.wikipedia.org/w/index.php?search='+e]],
+images:[
+['Google Images','','https://www.google.com/search?tbm=isch&q='+e+'&safe=off'],
+['Bing Images','','https://www.bing.com/images/search?q='+e+'&adlt=off'],
+['DuckDuckGo Images','','https://duckduckgo.com/?q='+e+'&iax=images&ia=images&kp=-2'],
+['Brave Images','','https://search.brave.com/images?q='+e+'&safesearch=off']],
+videos:[
+['YouTube','','https://www.youtube.com/results?search_query='+e],
+['Google Videos','','https://www.google.com/search?tbm=vid&q='+e+'&safe=off'],
+['Bing Videos','','https://www.bing.com/videos/search?q='+e+'&adlt=off'],
+['TikTok','','https://www.tiktok.com/search?q='+e]],
+news:[
+['Google News','','https://news.google.com/search?q='+e],
+['Bing News','','https://www.bing.com/news/search?q='+e],
+['DuckDuckGo News','','https://duckduckgo.com/?q='+e+'&iar=news&ia=news']],
+maps:[
+['Google Maps','','https://www.google.com/maps/search/'+e],
+['Bing Maps','','https://www.bing.com/maps?q='+e]],
+shopping:[
+['Google Shopping','','https://www.google.com/search?tbm=shop&q='+e],
+['Takealot','','https://www.takealot.com/all?qsearch='+e],
+['Amazon','','https://www.amazon.com/s?k='+e],
+['eBay','','https://www.ebay.com/sch/i.html?_nkw='+e]]
+};
+return map[type].map(x=>`<a class="engine" target="_blank" href="${x[2]}">${x[0]}<small>${x[1]||'Tap to open results'}</small></a>`).join('');
+}
+async function doSearch(ev){
+if(ev)ev.preventDefault();
+const q=document.getElementById('q').value.trim();if(!q)return;
+const box=document.getElementById('results');
+box.innerHTML='<div class="card"><h2>Searching...</h2><p>Getting the best answer for <b>'+q+'</b></p></div>';
+let best='';
+try{
+const r=await fetch('https://api.duckduckgo.com/?q='+encodeURIComponent(q)+'&format=json&no_html=1&skip_disambig=1');
+const d=await r.json();
+if(d.AbstractText)best=`<div class="card"><h2>⭐ Best Answer</h2><p>${d.AbstractText}</p><p style="margin-top:10px"><a target="_blank" href="${d.AbstractURL}">Source: ${d.AbstractSource||'Read more'} →</a></p></div>`;
+else if(d.Answer)best=`<div class="card"><h2>⭐ Best Answer</h2><p>${d.Answer}</p></div>`;
+}catch(e){}
+if(!best){
+try{
+const r=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q.replace(/ /g,'_')));
+const d=await r.json();
+if(d.extract)best=`<div class="card"><h2>⭐ Best Answer: ${d.title}</h2><p>${d.extract}</p><p style="margin-top:10px"><a target="_blank" href="${d.content_urls.desktop.page}">Read full article on Wikipedia →</a></p></div>`;
+}catch(e){}
+}
+if(!best)best='<div class="card"><h2>⭐ Best Answer</h2><p>No instant summary for this search. Compare the full results below, the top result on Google + Brave together is usually the most complete.</p></div>';
+box.innerHTML=best+'<div class="card" style="background:transparent;padding:0"><h3 style="color:#fff;margin-bottom:12px">Full results for: '+q+'</h3><div class="engines">'+links(q)+'</div></div>';
+box.scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body></html>
