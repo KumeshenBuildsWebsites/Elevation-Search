@@ -3,41 +3,58 @@
 <title>Elevation Search</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#0b1220;color:#fff}
-.wrap{max-width:800px;margin:auto;padding:40px 18px}
-h1{text-align:center;font-size:42px;margin:20px 0 5px}h1 span{color:#38bdf8}
-.sub{text-align:center;color:#94a3b8;margin-bottom:25px}
+.wrap{max-width:850px;margin:auto;padding:35px 18px}
+h1{text-align:center;font-size:42px;margin:15px 0 5px}h1 span{color:#38bdf8}
+.sub{text-align:center;color:#94a3b8;margin-bottom:22px}
 form{display:flex;gap:8px}input{flex:1;padding:16px;border-radius:30px;border:1px solid #334155;background:#111827;color:#fff;font-size:17px;outline:none}
-button{padding:16px 22px;border:0;border-radius:30px;background:#0284c7;color:#fff;font-weight:bold;font-size:16px}
-#status{color:#94a3b8;margin:22px 4px}
+button{padding:15px 20px;border:0;border-radius:30px;background:#0284c7;color:#fff;font-weight:bold}
+.chips,.tabs{text-align:center;margin:16px 0}
+.chip,.tab{background:#1e293b;color:#e2e8f0;border:1px solid #334155;padding:9px 14px;margin:4px;border-radius:20px}
+.tab.active{background:#0284c7;color:#fff}
+#status{color:#94a3b8;margin:20px 4px}
 .card{background:#111827;border:1px solid #1e293b;border-radius:16px;padding:18px;margin:14px 0}
 .card a{color:#38bdf8;font-size:20px;text-decoration:none;font-weight:bold}
 .url{color:#22c55e;font-size:13px;margin:6px 0;word-break:break-all}
 .desc{color:#cbd5e1;line-height:1.5}.src{color:#64748b;font-size:12px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.grid img{width:100%;height:150px;object-fit:cover;border-radius:14px;background:#1e293b}
 </style></head><body><div class="wrap">
 <h1>Elevation <span>Search</span></h1>
 <p class="sub">Search the web, results stay inside Elevation</p>
-<form id="f"><input id="q" placeholder="Search anything..." autocomplete="off">
-<button>Search</button></form>
-<div id<script>
+<form id="f"><input id="q" placeholder="Search anything..." autocomplete="off"><button>Search</button></form>
+<div class="chips">
+<button class="chip" onclick="go('Durban weather')">Durban weather</button>
+<button class="chip" onclick="go('mountains')">Mountains</button>
+<button class="chip" onclick="go('South Africa news')">SA news</button>
+<button class="chip" onclick="go('how to make money online')">Make money</button>
+</div>
+<div class="tabs">
+<button class="tab active" id="tabAll" onclick="setTab('all')">All</button>
+<button class="tab" id="tabImg" onclick="setTab('images')">Images</button>
+</div>
+<div id="status"></div><div id="results"></div>
+</div>
+<script>
 const WORKER='https://elevation-search.duncannadesan9.workers.dev';
-const f=document.getElementById('f'),q=document.getElementById('q'),
-status=document.getElementById('status'),results=document.getElementById('results');
+let mode='all',last='';
+const q=document.getElementById('q'),status=document.getElementById('status'),results=document.getElementById('results');
 function esc(s){let d=document.createElement('div');d.textContent=s||'';return d.innerHTML}
+function go(t){q.value=t;search(t)}
+function setTab(m){mode=m;document.getElementById('tabAll').classList.toggle('active',m=='all');document.getElementById('tabImg').classList.toggle('active',m=='images');if(last)search(last)}
 async function search(text){
-if(!text)return;
-status.textContent='Searching Elevation for "'+text+'" ...';results.innerHTML='';
+if(!text)return;last=text;status.textContent='Searching "'+text+'" ...';results.innerHTML='';
 try{
-let r=await fetch(WORKER+'/?q='+encodeURIComponent(text));
+if(mode=='images'){
+let r=await fetch('https://api.openverse.org/v1/images/?q='+encodeURIComponent(text)+'&page_size=24');
 let d=await r.json();
-if(!d.results.length){status.textContent='No results found. Try different words.';return}
-status.textContent=d.results.length+' results for "'+text+'"';
-results.innerHTML=d.results.map(x=>
-'<div class="card"><a href="'+esc(x.url)+'" target="_blank">'+esc(x.title)+'</a>'+
-'<div class="url">'+esc(x.url)+'</div><div class="desc">'+esc(x.desc)+'</div>'+
-'<div class="src">Source: '+esc(x.src)+'</div></div>').join('');
-}catch(e){status.textContent='Search failed. Check Worker is deployed.'}
+status.textContent=d.results.length+' images for "'+text+'"';
+results.innerHTML='<div class="grid">'+d.results.map(x=>'<a href="'+esc(x.foreign_landing_url||x.url)+'" target="_blank"><img loading="lazy" src="'+esc(x.thumbnail||x.url)+'"></a>').join('')+'</div>';
+return;
 }
-f.onsubmit=e=>{e.preventDefault();search(q.value.trim())};
-let start=new URLSearchParams(location.search).get('q');
-if(start){q.value=start;search(start)}
+let r=await fetch(WORKER+'/?q='+encodeURIComponent(text));let d=await r.json();
+status.textContent=d.results.length?d.results.length+' results for "'+text+'"':'No results. Try different words.';
+results.innerHTML=d.results.map(x=>'<div class="card"><a href="'+esc(x.url)+'" target="_blank">'+esc(x.title)+'</a><div class="url">'+esc(x.url)+'</div><div class="desc">'+esc(x.desc)+'</div><div class="src">Source: '+esc(x.src)+'</div></div>').join('');
+}catch(e){status.textContent='Search failed, try again.'}
+}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();search(q.value.trim())};
 </script></body></html>
