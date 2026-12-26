@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elevation Viewer</title>
+<style>
+  body{margin:0;font-family:Arial,sans-serif;background:#0f172a;color:#fff}
+  .bar{height:60px;display:flex;align-items:center;gap:10px;padding:0 12px;background:#111827}
+  .bar a{color:#fff;text-decoration:none;background:#2563eb;padding:10px 14px;border-radius:10px;font-weight:bold}
+  .bar span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  iframe{width:100%;height:calc(100vh - 60px);border:0;background:#fff}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="index.html">← Back</a>
+  <span id="title">Loading...</span>
+  <a id="openBtn" href="#" target="_blank">Open Website</a>
+</div>
+<iframe id="siteFrame"></iframe>
+<script>
+  const p = new URLSearchParams(location.search);
+  const url = p.get('url');
+  const title = p.get('title') || 'Website';
+  document.getElementById('title').textContent = title;
+  document.getElementById('openBtn').href = url;
+  document.getElementById('siteFrame').src = url;
+</script>
+</body>
+</html>
